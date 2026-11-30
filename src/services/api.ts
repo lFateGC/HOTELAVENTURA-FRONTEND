@@ -32,7 +32,10 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
 }
 
 function buildUrl(path: string, query?: Query): string {
-  const url = new URL(API_URL + path)
+  const base = API_URL.startsWith('http')
+    ? API_URL
+    : `${typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173'}${API_URL}`
+  const url = new URL(base + path)
   if (query) {
     Object.entries(query).forEach(([k, v]) => {
       if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v))
