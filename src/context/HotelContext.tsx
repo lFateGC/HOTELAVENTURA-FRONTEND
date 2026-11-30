@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef, type ReactNode } from 'react';
+import { API_URL } from '../config/env';
 
 export type RolLegado = 'Administrador' | 'Recepcionista' | 'Personal de Limpieza';
 export type EstadoHabitacionLegado = 'Disponible' | 'Reservada' | 'Ocupada' | 'En Limpieza' | 'Mantenimiento';
@@ -555,7 +556,7 @@ export const HotelProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     const connectBackend = async () => {
       try {
-        const res = await fetch('/api/realtime/state');
+        const res = await fetch(`${API_URL}/realtime/state`);
         if (res.ok) {
           const data = await res.json();
           setBackendConnected(true);
@@ -647,7 +648,7 @@ export const HotelProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const timer = setTimeout(async () => {
       try {
         setSyncStatus((prev) => (prev === 'conectado' ? 'sincronizando' : prev));
-        const res = await fetch('/api/realtime/state', {
+        const res = await fetch(`${API_URL}/realtime/state`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -696,7 +697,7 @@ export const HotelProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const resetearSistemaCompleto = async () => {
     localStorage.removeItem(LOCAL_STORAGE_KEY);
     try {
-      await fetch('/api/realtime/state', { method: 'DELETE' });
+      await fetch(`${API_URL}/realtime/state`, { method: 'DELETE' });
     } catch {
       // Ignore if offline
     }

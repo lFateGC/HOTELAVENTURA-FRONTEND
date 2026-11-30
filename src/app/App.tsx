@@ -99,24 +99,26 @@ export const App: React.FC = () => {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/portal" element={<PortalClientePage />} />
 
+              {/* Redirección de la raíz al login */}
+              <Route path="/" element={<Navigate to="/login" replace />} />
+
               {/* Sistema Integral Administrativo y Operativo (11 Vistas) */}
-              <Route path="/" element={<MainLayout />}>
-                <Route index element={<Navigate to="/home" replace />} />
-                <Route path="home" element={<HomePage />} />
-                <Route path="huespedes" element={<HuespedesPage />} />
-                <Route path="rack" element={<RackPage />} />
-                <Route path="reservas" element={<ReservasPage />} />
-                <Route path="estancias" element={<EstanciasPage />} />
-                <Route path="operaciones" element={<OperacionesPage />} />
-                <Route path="inventario" element={<InventarioPage />} />
-                <Route path="pos" element={<POSPage />} />
-                <Route path="dashboard" element={<DashboardPage />} />
-                <Route path="usuarios" element={<UsuariosPage />} />
-                <Route path="auditoria" element={<AuditoriaPage />} />
+              <Route element={<MainLayout />}>
+                <Route path="/home" element={<HomePage />} />
+                <Route path="/huespedes" element={<HuespedesPage />} />
+                <Route path="/rack" element={<RackPage />} />
+                <Route path="/reservas" element={<ReservasPage />} />
+                <Route path="/estancias" element={<EstanciasPage />} />
+                <Route path="/operaciones" element={<OperacionesPage />} />
+                <Route path="/inventario" element={<InventarioPage />} />
+                <Route path="/pos" element={<POSPage />} />
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/usuarios" element={<UsuariosPage />} />
+                <Route path="/auditoria" element={<AuditoriaPage />} />
               </Route>
 
               {/* Redirección por defecto */}
-              <Route path="*" element={<Navigate to="/home" replace />} />
+              <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>
           </Suspense>
         </BrowserRouter>
