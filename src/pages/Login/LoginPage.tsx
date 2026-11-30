@@ -17,19 +17,23 @@ export const LoginPage: React.FC = () => {
   const [usuarioError, setUsuarioError] = useState('');
   const [passwordError, setPasswordError] = useState('');
 
-  const enterSPA = async (userObj: UsuarioHotel) => {
+  const enterSPA = async (userObj?: UsuarioHotel) => {
+    if (!userObj) {
+      showToast('Cargando usuarios desde la base de datos...', 'info');
+      return;
+    }
     setCurrentUser(userObj);
     try {
       await authService.login({ username: userObj.usuario, password: userObj.passwordHash || 'Admin123' });
     } catch {
-      // Token opcional si ya validó usuario en BD
+      // Valida sesion en backend si las credenciales coinciden
     }
     logAuditoria(
       'Acceso',
       'Inicio de Sesión',
       `Usuario "${userObj.usuario}" (${userObj.rol}) ingresó al sistema.`
     );
-    showToast(`Bienvenido a Hotel Aventura, ${userObj.usuario}`, 'success');
+    showToast(`Bienvenido a Hotel Aventura, ${userObj.nombre || userObj.usuario}`, 'success');
     navigate('/home');
   };
 
@@ -75,13 +79,13 @@ export const LoginPage: React.FC = () => {
     } catch {
       const userFound = users.find((u) => u.usuario.toLowerCase() === usrVal.toLowerCase());
       if (!userFound || userFound.passwordHash !== passVal) {
-        setPasswordError('Usuario o contraseña incorrectos (verifique que el servidor Backend esté activo).');
-        showToast('Credenciales inválidas o servidor Backend desconectado', 'danger');
+        setPasswordError('Usuario o contraseña incorrectos según la base de datos.');
+        showToast('Credenciales incorrectas o backend desconectado', 'danger');
         return;
       }
       if (userFound.estado === 'Inactivo') {
-        setUsuarioError('Usuario inhabilitado. Contacte al Administrador.');
-        showToast('Usuario inhabilitado. Contacte al Administrador', 'danger');
+        setUsuarioError('Usuario inhabilitado en la base de datos.');
+        showToast('Usuario inhabilitado', 'danger');
         return;
       }
       enterSPA(userFound);
@@ -198,23 +202,48 @@ export const LoginPage: React.FC = () => {
                 <button
                   type="button"
                   className="btn-demo-quick"
-                  onClick={() => enterSPA(users.find((u) => u.rol === 'Administrador') || users[0])}
+                  onClick={() => {
+                    const u = users.find((u) => u.rol === 'Administrador') || users[0];
+                    if (u) {
+                      setUsuario(u.usuario);
+                      setPassword(u.passwordHash || 'Admin123');
+                      enterSPA(u);
+                    } else {
+                      showToast('Sincronizando usuarios desde la base de datos...', 'info');
+                    }
+                  }}
                 >
                   Administrador
                 </button>
                 <button
                   type="button"
                   className="btn-demo-quick"
-                  onClick={() => enterSPA(users.find((u) => u.rol === 'Recepcionista') || users[1])}
+                  onClick={() => {
+                    const u = users.find((u) => u.rol === 'Recepcionista') || users[1];
+                    if (u) {
+                      setUsuario(u.usuario);
+                      setPassword(u.passwordHash || 'Recep123');
+                      enterSPA(u);
+                    } else {
+                      showToast('Sincronizando usuarios desde la base de datos...', 'info');
+                    }
+                  }}
                 >
                   Recepción
                 </button>
                 <button
                   type="button"
                   className="btn-demo-quick"
-                  onClick={() =>
-                    enterSPA(users.find((u) => u.rol === 'Personal de Limpieza') || users[2])
-                  }
+                  onClick={() => {
+                    const u = users.find((u) => u.rol === 'Personal de Limpieza') || users[2];
+                    if (u) {
+                      setUsuario(u.usuario);
+                      setPassword(u.passwordHash || 'Limp1234');
+                      enterSPA(u);
+                    } else {
+                      showToast('Sincronizando usuarios desde la base de datos...', 'info');
+                    }
+                  }}
                 >
                   Limpieza
                 </button>

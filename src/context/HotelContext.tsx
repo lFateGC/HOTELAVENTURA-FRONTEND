@@ -364,6 +364,7 @@ const CLIENT_INSTANCE_ID = `cli_${Math.random().toString(36).slice(2, 10)}`;
 
 export const HotelProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   // Todos los estados inician vacíos: 0 datos ficticios en el frontend, todo proviene del Backend Spring Boot (PostgreSQL)
+  // Todos los estados inician vacíos: 0 datos ficticios en el frontend, todo proviene del Backend Spring Boot (PostgreSQL)
   const [users, setUsers] = useState<UsuarioHotel[]>([]);
 
   const [currentUser, setCurrentUser] = useState<UsuarioHotel>({
