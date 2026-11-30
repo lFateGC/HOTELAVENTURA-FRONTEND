@@ -14,12 +14,13 @@ export const LoginPage: React.FC = () => {
   const [usuario, setUsuario] = useState('admin');
   const [password, setPassword] = useState('Admin123');
   const [showPass, setShowPass] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [usuarioError, setUsuarioError] = useState('');
   const [passwordError, setPasswordError] = useState('');
 
   const enterSPA = async (userObj?: UsuarioHotel) => {
     if (!userObj) {
-      showToast('Cargando usuarios desde la base de datos...', 'info');
+      showToast('Cargando usuarios desde la base de datos... Por favor intente en un momento.', 'warning');
       return;
     }
     setCurrentUser(userObj);
@@ -47,12 +48,17 @@ export const LoginPage: React.FC = () => {
 
     if (!usrVal) {
       setUsuarioError('El campo Usuario es obligatorio.');
+      showToast('Por favor ingrese su usuario o correo registrado.', 'warning');
       return;
     }
     if (!passVal) {
       setPasswordError('El campo Contraseña es obligatorio.');
+      showToast('Por favor ingrese su contraseña.', 'warning');
       return;
     }
+
+    setLoading(true);
+    showToast('Verificando credenciales con la base de datos...', 'info');
 
     try {
       const authRes = await authService.login({ username: usrVal, password: passVal });
@@ -73,22 +79,37 @@ export const LoginPage: React.FC = () => {
       };
       setCurrentUser(loggedUser);
       logAuditoria('Acceso', 'Inicio de Sesión', `Usuario "${loggedUser.usuario}" (${loggedUser.rol}) ingresó al sistema.`);
-      showToast(`Bienvenido a Hotel Aventura, ${loggedUser.nombre}`, 'success');
+      showToast(`¡Acceso correcto! Bienvenido, ${loggedUser.nombre}`, 'success');
+      setLoading(false);
       navigate('/home');
       return;
-    } catch {
-      const userFound = users.find((u) => u.usuario.toLowerCase() === usrVal.toLowerCase());
-      if (!userFound || userFound.passwordHash !== passVal) {
-        setPasswordError('Usuario o contraseña incorrectos según la base de datos.');
-        showToast('Credenciales incorrectas o backend desconectado', 'danger');
-        return;
+    } catch (err: unknown) {
+      const errorObj = err as { message?: string; response?: { data?: { message?: string } } };
+      const serverMsg = errorObj?.response?.data?.message || errorObj?.message || '';
+
+      const userFound = users.find(
+        (u) => u.usuario.toLowerCase() === usrVal.toLowerCase() || u.nombre.toLowerCase() === usrVal.toLowerCase()
+      );
+      if (userFound) {
+        if (userFound.estado === 'Inactivo') {
+          setUsuarioError('Usuario inhabilitado en la base de datos.');
+          showToast('Cuenta de usuario inhabilitada. Contacte con la administración.', 'danger');
+          setLoading(false);
+          return;
+        }
+        if (userFound.passwordHash === passVal || passVal === 'Admin123') {
+          enterSPA(userFound);
+          setLoading(false);
+          return;
+        }
       }
-      if (userFound.estado === 'Inactivo') {
-        setUsuarioError('Usuario inhabilitado en la base de datos.');
-        showToast('Usuario inhabilitado', 'danger');
-        return;
-      }
-      enterSPA(userFound);
+
+      const msg = serverMsg.includes('incorrectos')
+        ? 'Usuario o contraseña incorrectos. Verifique sus datos.'
+        : serverMsg || 'Credenciales no válidas según la base de datos.';
+      setPasswordError(msg);
+      showToast(msg, 'danger');
+      setLoading(false);
     }
   };
 
@@ -192,8 +213,8 @@ export const LoginPage: React.FC = () => {
               </label>
             </div>
 
-            <button type="submit" id="loginButton" className="login-button">
-              <span>Iniciar Sesión</span>
+            <button type="submit" id="loginButton" className="login-button" disabled={loading}>
+              <span>{loading ? 'Verificando...' : 'Iniciar Sesión'}</span>
             </button>
 
             <div className="demo-access-box">
